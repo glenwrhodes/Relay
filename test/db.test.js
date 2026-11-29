@@ -90,3 +90,28 @@ test('rooms and messages survive closing and reopening the file', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a transaction that throws is rolled back completely', () => {
+  const db = openDb(':memory:');
+  assert.throws(() =>
+    db.transaction(() => {
+      db.addMessage('lobby', 'alice', 'kept?');
+      db.addMessage('nowhere', 'alice', 'fails: no such room');
+    })
+  );
+  assert.equal(db.countMessages(), 0);
+  db.transaction(() => db.addMessage('lobby', 'alice', 'committed'));
+  assert.equal(db.countMessages(), 1);
+  db.clearMessages();
+  assert.equal(db.countMessages(), 0);
+  db.close();
+});
+
+test('rows come back as ordinary objects', () => {
+  const db = openDb(':memory:');
+  db.addMessage('lobby', 'alice', 'hi', 5);
+  const [m] = db.history('lobby').messages;
+  assert.deepStrictEqual(m, { id: 1, room: 'lobby', nick: 'alice', text: 'hi', ts: 5 });
+  assert.deepStrictEqual(db.since('lobby', 0), [m]);
+  db.close();
+});

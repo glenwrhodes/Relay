@@ -1,5 +1,12 @@
 // Entry point: `npm start`.
-import { createApp } from './app.js';
+
+// Relay uses the SQLite built into Node (node:sqlite), available without a flag from 22.13.
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 13)) {
+  console.error(`Relay needs Node.js 22.13 or newer. This is Node.js ${process.versions.node}.`);
+  process.exit(1);
+}
+const { createApp } = await import('./app.js');
 
 const port = Number(process.env.PORT) || 3000;
 const dbPath = process.env.RELAY_DB || 'data/relay.db';

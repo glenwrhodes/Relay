@@ -52,15 +52,15 @@ export function backlogTimes(now) {
 }
 
 export function seed(db, { now = Date.now(), reset = false } = {}) {
-  const count = db.raw.prepare('SELECT COUNT(*) AS n FROM messages').get().n;
+  const count = db.countMessages();
   if (count > 0 && !reset) return { seeded: 0, existing: count };
-  db.raw.transaction(() => {
-    if (reset) db.raw.exec('DELETE FROM messages');
+  db.transaction(() => {
+    if (reset) db.clearMessages();
     for (const { room, nick, text, ts } of backlogTimes(now)) {
       db.createRoom(room);
       db.addMessage(room, nick, text, ts);
     }
-  })();
+  });
   return { seeded: BACKLOG.length, existing: 0 };
 }
 

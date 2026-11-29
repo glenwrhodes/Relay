@@ -34,7 +34,7 @@ function freePort() {
 
 function startServer(port) {
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ['src/server.js'], {
+    const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'src/server.js'], {
       cwd: ROOT,
       env: { ...process.env, PORT: String(port), RELAY_DB: DB_FILE },
       stdio: ['ignore', 'pipe', 'pipe'],

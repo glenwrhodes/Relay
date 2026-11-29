@@ -4,13 +4,13 @@
 
 Real-time chat with rooms, typing indicators and history, in a late-90s desktop chat client look.
 
-Node + Express + WebSockets (`ws`) + SQLite (`better-sqlite3`), with a plain HTML/CSS/JS front end (no build step).
+Node + Express + WebSockets (`ws`) + SQLite (Node's built-in `node:sqlite`), with a plain HTML/CSS/JS front end. There's no build step and no native module, so `npm install` never compiles anything and needs no build tools on any OS.
 
 Repository: https://github.com/glenwrhodes/Relay
 
 ## Run it
 
-Needs Node.js 22 or newer.
+Needs Node.js 22.13 or newer.
 
 ```sh
 git clone https://github.com/glenwrhodes/Relay.git
