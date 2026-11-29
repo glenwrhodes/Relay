@@ -1,5 +1,5 @@
 // Relay browser client: one WebSocket, one room at a time.
-import { typingLine, nickColor, timeStamp, dayKey, dayLabel, parseInput } from './format.js';
+import { typingLine, nickColor, timeStamp, dayKey, dayLabel, parseInput, nickProblem, checkRoom } from './format.js';
 
 const TYPING_REFRESH_MS = 2000;
 const RECONNECT_STEPS = [1, 2, 4, 8, 10]; // seconds
@@ -228,6 +228,7 @@ function onJoined(f) {
 
 function onError(f) {
   if (!state.welcomed && ['nick_taken', 'bad_nick', 'no_nick'].includes(f.code)) {
+    setConn('wait', 'Waiting for a nickname');
     showLogin(f.message);
     return;
   }
@@ -482,8 +483,10 @@ function roomFromHash() {
 el.loginForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const nick = el.loginNick.value.trim();
-  if (!/^[A-Za-z0-9_-]{1,16}$/.test(nick)) {
-    showLoginError('Use 1–16 letters, digits, _ or -.');
+  const problem = nickProblem(nick);
+  if (problem) {
+    showLoginError(problem);
+    el.loginNick.focus();
     return;
   }
   state.nick = nick;
@@ -521,6 +524,10 @@ el.compose.addEventListener('submit', (e) => {
 
 el.input.addEventListener('input', onInputChanged);
 
+// An error describes what was submitted; once the field changes it no longer applies.
+el.loginNick.addEventListener('input', () => (el.loginError.textContent = ''));
+el.joinName.addEventListener('input', () => (el.joinError.textContent = ''));
+
 el.roomList.addEventListener('click', (e) => {
   const li = e.target.closest('li[data-room]');
   if (li && state.welcomed && li.dataset.room !== state.room) join(li.dataset.room);
@@ -538,9 +545,10 @@ el.btnJoin.addEventListener('click', () => {
 });
 el.joinForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const name = el.joinName.value.trim().replace(/^#/, '').toLowerCase();
-  if (!/^[a-z0-9-]{1,24}$/.test(name)) {
-    el.joinError.textContent = 'Use 1–24 lowercase letters, digits or -.';
+  const { name, problem } = checkRoom(el.joinName.value);
+  if (problem) {
+    el.joinError.textContent = problem;
+    el.joinName.focus();
     return;
   }
   hide(el.joinOverlay);
@@ -575,7 +583,7 @@ window.addEventListener('hashchange', () => {
 renderTitle();
 const params = new URLSearchParams(location.search);
 const autoNick = params.get('nick') || sessionStorage.getItem('relay.nick');
-if (autoNick && /^[A-Za-z0-9_-]{1,16}$/.test(autoNick)) {
+if (autoNick && !nickProblem(autoNick)) {
   state.nick = autoNick;
   el.loginNick.value = autoNick;
   hide(el.loginOverlay); // shown again only if the nickname is refused or the server is down

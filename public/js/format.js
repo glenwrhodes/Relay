@@ -54,3 +54,37 @@ export function parseInput(raw) {
       return { kind: 'error', text: `Unknown command: /${cmd}. Type /help for commands.` };
   }
 }
+
+export const NICK_RULE = 'Use 1–16 letters, digits, _ or -.';
+export const ROOM_RULE = 'Use 1–24 lowercase letters, digits or -.';
+
+/** 'Spaces and "!" aren't allowed.' for the characters in `text` that `ok` rejects. */
+function disallowedSentence(text, ok) {
+  const bad = [...new Set([...text].filter((ch) => !ok.test(ch)))];
+  if (!bad.length) return null;
+  const names = bad.slice(0, 4).map((ch) => (/\s/.test(ch) ? 'Spaces' : `"${ch}"`));
+  const unique = [...new Set(names)];
+  const list = unique.length === 1 ? unique[0] : `${unique.slice(0, -1).join(', ')} and ${unique.at(-1)}`;
+  const plural = unique.length > 1 || unique[0] === 'Spaces';
+  return `${list[0].toUpperCase()}${list.slice(1)} ${plural ? "aren't" : "isn't"} allowed.`;
+}
+
+/** What is wrong with a nickname typed in the connect dialog, or null if it's fine. */
+export function nickProblem(raw) {
+  const nick = String(raw ?? '').trim();
+  if (!nick) return `Type a nickname. ${NICK_RULE}`;
+  const bad = disallowedSentence(nick, /[A-Za-z0-9_-]/);
+  if (bad) return `${bad} ${NICK_RULE}`;
+  if ([...nick].length > 16) return `That's too long. ${NICK_RULE}`;
+  return null;
+}
+
+/** Room name typed by the user ("#Games " → "games"); the problem is null if it's fine. */
+export function checkRoom(raw) {
+  const name = String(raw ?? '').trim().replace(/^#/, '').toLowerCase();
+  if (!name) return { name, problem: `Type a room name. ${ROOM_RULE}` };
+  const bad = disallowedSentence(name, /[a-z0-9-]/);
+  if (bad) return { name, problem: `${bad} ${ROOM_RULE}` };
+  if ([...name].length > 24) return { name, problem: `That's too long. ${ROOM_RULE}` };
+  return { name, problem: null };
+}

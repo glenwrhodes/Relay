@@ -1,12 +1,20 @@
 # Relay
 
+[![CI](https://github.com/glenwrhodes/Relay/actions/workflows/ci.yml/badge.svg)](https://github.com/glenwrhodes/Relay/actions/workflows/ci.yml)
+
 Real-time chat with rooms, typing indicators and history, in a late-90s desktop chat client look.
 
 Node + Express + WebSockets (`ws`) + SQLite (`better-sqlite3`), with a plain HTML/CSS/JS front end (no build step).
 
+Repository: https://github.com/glenwrhodes/Relay
+
 ## Run it
 
+Needs Node.js 22 or newer.
+
 ```sh
+git clone https://github.com/glenwrhodes/Relay.git
+cd Relay
 npm install
 npm start
 ```
@@ -23,7 +31,7 @@ npm run seed              # adds a short backlog to an empty database
 npm run seed -- --reset   # replaces all existing messages with the backlog
 ```
 
-Handy for recording: `http://localhost:3000/?nick=maya#retro` connects as `maya` straight into `#retro` with no dialog. Each browser tab remembers its own nickname until the tab is closed.
+Handy for recording: `http://localhost:3000/?nick=kate#retro` connects as `kate` straight into `#retro` with no dialog. Each browser tab remembers its own nickname until the tab is closed.
 
 ## Using it
 
@@ -41,6 +49,8 @@ npm run check:browser    # two headless browsers driving a real server
 ```
 
 `check:browser` starts its own server on a free port with a throwaway seeded database in the temp folder. It saves screenshots there and stops the server when it's done. It uses Playwright's Chromium if that's installed, otherwise the newest headless Chromium already in `%LOCALAPPDATA%\ms-playwright` (or set `RELAY_CHROMIUM` to a browser path).
+
+[GitHub Actions](https://github.com/glenwrhodes/Relay/actions/workflows/ci.yml) runs `npm ci` and `npm test` on Ubuntu and Windows (Node 22) for every push and pull request. It's a check only: nothing is released or deployed. The browser check is not part of CI.
 
 ## How it's built
 

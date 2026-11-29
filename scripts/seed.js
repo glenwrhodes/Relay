@@ -8,16 +8,16 @@ import { openDb } from '../src/db.js';
 // yesterday, so every line is in the past; day -1 is the evening before day 0.
 export const BACKLOG = [
   ['lobby', 'tom', 'anyone around?', -1, '19:40'],
-  ['lobby', 'maya', 'yep, just finished dinner', -1, '19:42'],
+  ['lobby', 'kate', 'yep, just finished dinner', -1, '19:42'],
   ['lobby', 'tom', 'did the update go out today?', -1, '19:43'],
-  ['lobby', 'maya', 'it did, around 4. no complaints so far', -1, '19:45'],
+  ['lobby', 'kate', 'it did, around 4. no complaints so far', -1, '19:45'],
   ['lobby', 'priya', 'nice work, both of you', -1, '19:49'],
   ['lobby', 'tom', 'going to call it a night. see you tomorrow', -1, '20:02'],
 
   ['retro', 'jordan', 'found my old cd binder in the attic', -1, '21:15'],
-  ['retro', 'maya', "what's in it?", -1, '21:17'],
+  ['retro', 'kate', "what's in it?", -1, '21:17'],
   ['retro', 'jordan', 'mostly burned mixes with sharpie labels', -1, '21:18'],
-  ['retro', 'maya', "that's a time capsule", -1, '21:19'],
+  ['retro', 'kate', "that's a time capsule", -1, '21:19'],
   ['retro', 'jordan', 'one is just labelled "summer" and nothing else', -1, '21:21'],
 
   ['lobby', 'sam', 'morning all', 0, '09:02'],
