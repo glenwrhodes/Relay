@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relay</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/js/client.js"></script>
+</head>
+<body>
+  <main class="window app" id="app" aria-label="Relay">
+    <header class="title-bar">
+      <img class="title-icon" src="/favicon.svg" alt="" width="16" height="16">
+      <h1 class="title-text" id="title-text">Relay</h1>
+      <div class="title-buttons" aria-hidden="true">
+        <span class="title-btn">_</span><span class="title-btn">□</span><span class="title-btn">×</span>
+      </div>
+    </header>
+
+    <nav class="toolbar" aria-label="Toolbar">
+      <button type="button" class="btn tool" id="btn-join" accesskey="j" disabled><u>J</u>oin Room…</button>
+      <button type="button" class="btn tool" id="btn-about" accesskey="a"><u>A</u>bout</button>
+      <span class="toolbar-gap"></span>
+      <span class="toolbar-nick" id="toolbar-nick"></span>
+    </nav>
+
+    <div class="panes">
+      <section class="pane rooms-pane" aria-labelledby="rooms-label">
+        <div class="pane-label" id="rooms-label">Rooms</div>
+        <ul class="list sunken" id="room-list" role="listbox" aria-label="Rooms"></ul>
+      </section>
+
+      <section class="pane chat-pane" aria-label="Chat">
+        <div class="log sunken" id="log" role="log" aria-live="polite"></div>
+        <div class="typing" id="typing" aria-live="polite"></div>
+        <form class="compose" id="compose" autocomplete="off">
+          <label class="compose-nick" id="compose-nick" for="input"></label>
+          <input class="field" id="input" maxlength="500" placeholder="Connect to start chatting" disabled spellcheck="true">
+          <button type="submit" class="btn" id="send" disabled>Send</button>
+        </form>
+      </section>
+
+      <section class="pane users-pane" aria-labelledby="users-label">
+        <div class="pane-label" id="users-label">Users</div>
+        <ul class="list sunken" id="user-list" aria-label="Users in this room"></ul>
+      </section>
+    </div>
+
+    <footer class="status-bar">
+      <span class="status-field status-conn" id="status-conn"><span class="led" id="led"></span><span id="conn-text">Offline</span></span>
+      <span class="status-field status-room" id="status-room">Not in a room</span>
+      <span class="status-field status-copy">© 2026 Tiny Moosh Games Inc.</span>
+    </footer>
+  </main>
+
+  <!-- Connect dialog -->
+  <div class="overlay" id="login-overlay">
+    <form class="window dialog" id="login-form" role="dialog" aria-modal="true" aria-labelledby="login-title" autocomplete="off">
+      <header class="title-bar">
+        <img class="title-icon" src="/favicon.svg" alt="" width="16" height="16">
+        <h2 class="title-text" id="login-title">Connect to Relay</h2>
+      </header>
+      <div class="dialog-body">
+        <div class="dialog-row">
+          <img class="dialog-art" src="/favicon.svg" alt="" width="48" height="48">
+          <p>Pick a nickname to use in the chat rooms.</p>
+        </div>
+        <label class="field-label" for="login-nick" accesskey="n"><u>N</u>ickname:</label>
+        <input class="field" id="login-nick" maxlength="16" pattern="[A-Za-z0-9_\-]{1,16}" required spellcheck="false" autocapitalize="off">
+        <p class="hint">1–16 letters, digits, _ or -</p>
+        <p class="dialog-error" id="login-error" role="alert"></p>
+        <div class="dialog-buttons">
+          <button type="submit" class="btn default" id="login-connect">Connect</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Join room dialog -->
+  <div class="overlay" id="join-overlay" hidden>
+    <form class="window dialog" id="join-form" role="dialog" aria-modal="true" aria-labelledby="join-title" autocomplete="off">
+      <header class="title-bar">
+        <h2 class="title-text" id="join-title">Join Room</h2>
+        <div class="title-buttons"><button type="button" class="title-btn" data-close aria-label="Close">×</button></div>
+      </header>
+      <div class="dialog-body">
+        <label class="field-label" for="join-name">Room name (an existing room, or a new one):</label>
+        <div class="room-field"><span>#</span><input class="field" id="join-name" maxlength="25" required spellcheck="false" autocapitalize="off"></div>
+        <p class="hint">1–24 lowercase letters, digits or -</p>
+        <p class="dialog-error" id="join-error" role="alert"></p>
+        <div class="dialog-buttons">
+          <button type="submit" class="btn default">Join</button>
+          <button type="button" class="btn" data-close>Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- About dialog -->
+  <div class="overlay" id="about-overlay" hidden>
+    <div class="window dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <header class="title-bar">
+        <h2 class="title-text" id="about-title">About Relay</h2>
+        <div class="title-buttons"><button type="button" class="title-btn" data-close aria-label="Close">×</button></div>
+      </header>
+      <div class="dialog-body">
+        <div class="dialog-row">
+          <img class="dialog-art" src="/favicon.svg" alt="" width="48" height="48">
+          <div>
+            <p><strong>Relay</strong> version 1.0</p>
+            <p>Real-time chat with rooms, typing indicators and history.</p>
+            <p>© 2026 Tiny Moosh Games Inc.<br>All rights reserved.</p>
+          </div>
+        </div>
+        <div class="dialog-buttons">
+          <button type="button" class="btn default" data-close>OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
